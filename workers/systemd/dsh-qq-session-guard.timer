@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Session Length Guard every 2 hours
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=2h
+Persistent=false
+Unit=dsh-qq-session-guard.service
+
+[Install]
+WantedBy=timers.target

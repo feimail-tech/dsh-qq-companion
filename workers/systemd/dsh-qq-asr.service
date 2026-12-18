@@ -1,0 +1,15 @@
+[Unit]
+Description=DSH QQ Companion Local ASR Service (faster-whisper)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=<YOUR_VENV>/bin/python <REPO_DIR>/asr/asr_service.py 8799
+Environment=ASR_MODEL=small
+Environment=ASR_DEVICE=cpu
+Environment=ASR_COMPUTE=int8
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

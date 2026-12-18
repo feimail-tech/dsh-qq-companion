@@ -1,0 +1,12 @@
+[Unit]
+Description=Run Memory V2.5 Distiller twice daily off-peak (12:15 / 20:00)
+
+[Timer]
+OnCalendar=*-*-* 12:15:00
+OnCalendar=*-*-* 20:00:00
+Persistent=false
+RandomizedDelaySec=120
+Unit=dsh-qq-memory.service
+
+[Install]
+WantedBy=timers.target

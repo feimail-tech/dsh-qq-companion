@@ -1,9 +1,9 @@
 {
   "name": "dsh-qq-bridge",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "main": "index.js",
-  "description": "Bridge one fixed DSH session to QQ (OneBot / NapCat) and keep its context. Enhanced fork with per-group sessions, human-like splitting, typos, animation/video understanding and on-demand speech-to-text.",
+  "description": "Bridge DSH sessions to QQ (OneBot v11) with per-group session isolation, Memory V2.5 blackboard injection, anti-AI-loop guard, outbound leak sanitization, typo/poke realism, sticker registry, montage vision, and optional image/voice channels.",
   "license": "MIT",
   "author": "sj244 (original) + contributors",
   "keywords": [
@@ -23,5 +23,16 @@
     "version": "0.1.3",
     "author": "sj244",
     "url": "https://github.com/sj244/dsh-qq-bridge"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./onebot.js": "./onebot.js",
+    "./napcat.js": "./napcat.js",
+    "./stickers.js": "./stickers.js",
+    "./memory-v2.js": "./memory-v2.js",
+    "./botguard.js": "./botguard.js",
+    "./realism.js": "./realism.js",
+    "./voice.js": "./voice.js",
+    "./package.json": "./package.json"
   }
 }

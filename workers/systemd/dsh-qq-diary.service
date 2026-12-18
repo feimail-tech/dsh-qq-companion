@@ -1,0 +1,7 @@
+[Unit]
+Description=DSH QQ Companion Daily Group Diary Generator
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.dsh/workers.env
+ExecStart=/usr/bin/python3 <REPO_DIR>/workers/daily_diary.py --preset dafeiyu

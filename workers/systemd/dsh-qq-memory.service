@@ -1,0 +1,7 @@
+[Unit]
+Description=DSH QQ Companion Memory V2.5 Periodic Distiller
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.dsh/workers.env
+ExecStart=/usr/bin/python3 <REPO_DIR>/workers/memory_mine.py --preset dafeiyu --hours 26 --min-msgs 5 --write

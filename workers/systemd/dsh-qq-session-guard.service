@@ -1,0 +1,6 @@
+[Unit]
+Description=DSH QQ Companion Session Length Guard
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 <REPO_DIR>/workers/session_guard.py --turn-limit 120 --event-limit 1500

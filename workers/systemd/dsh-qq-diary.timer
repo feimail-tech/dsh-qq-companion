@@ -1,0 +1,12 @@
+[Unit]
+Description=Run Daily Diary Generator twice daily off-peak (idempotent per date)
+
+[Timer]
+OnCalendar=*-*-* 12:30:00
+OnCalendar=*-*-* 20:15:00
+Persistent=false
+RandomizedDelaySec=120
+Unit=dsh-qq-diary.service
+
+[Install]
+WantedBy=timers.target

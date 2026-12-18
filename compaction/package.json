@@ -1,0 +1,8 @@
+{
+  "name": "dsh-qq-compaction",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "index.js",
+  "license": "MIT",
+  "description": "Chinese group-chat auto-compaction plugin for DSH (extends @deepseek-ai/dsh-compaction-basic while preserving official KV-cache prefix reuse and tool-pairing safety)."
+}
