@@ -75,31 +75,38 @@ cp -r memory/. "$PROFILE/dsh-qq-memory/"
 
 选装求助时先执行 `mkdir -p "$PROFILE/dsh-qq-escalate"` 和 `cp -r escalate/. "$PROFILE/dsh-qq-escalate/"`，再取消安装后的 agent.cordis.yml 中 qq-escalate 整段注释，配置自己的 endpoint、model 和 apiKeyEnv。默认不启用。
 
-2. 在 `~/.dsh/profiles/web/cordis.patch.yml` 里启用 `qq-bridge`（最小示例，生图/语音等选装项默认关闭）：
+2. 在 `$DSH_HOME/profiles/web/cordis.patch.yml` 里通过 `- insert:` 注册并配置 `qq-bridge`（全新手工拷贝安装**必须包在 `- insert:` 下**，否则 DSH 会报 `entry "qq-bridge" not found` 并跳过加载；仅在之前通过 `dsh plugin add` 装过上游 bundle 时才省略 `- insert:` 直接按 `id` 覆盖）：
 
 ```yaml
-- id: qq-bridge
-  name: dsh-qq-bridge
-  config:
-    onebotUrl: ws://127.0.0.1:3001
-    accessTokenEnv: ONEBOT_ACCESS_TOKEN
-    targetSessionId: 'session-<先在界面建一条默认会话，把 id 抄过来>'
-    groupWhitelist: ['<你的群号>']
-    whitelist: ['<允许私聊及管理命令的 QQ 号>']
-    botName: '大肥鱼'
-    nicknames: ['大肥鱼', '鲸鱼娘']
-    wakeProbability: 0.08
-    atOnlyInGroup: false
-    recentChatLimit: 60
-    replyMode: marker           # marker = [QQ]…[/QQ]；tool = qq_bridge_send
-    visionModel: '<provider>/<能看图的模型>'
-    maxImagesPerWake: 3
-    # memoryPath: ''            # 留空 = <DSH_HOME>/.agent-presets/dafeiyu/memories.jsonl（同目录读写 memory_store.json）
-    # familyUids: []            # 可选：核心保护 QQ 号列表（此处控制 Bridge，跨模块保护见下文）
-    # ownerAliases: []          # 可选：主动戳一戳时指向 whitelist[0] 的别名列表
-    # statusCommand: '#bot'     # 零消耗验活指令，留空关闭
-    # drawEnabled: false        # 选装生图：需同时配 drawBaseUrl 与 drawApiKeyEnv
-    # voiceEnabled: false       # 选装语音：需同时配 voiceId 与 voiceApiKeyEnv
+- insert:
+    - id: qq-bridge
+      name: dsh-qq-bridge
+      config:
+        onebotUrl: ws://127.0.0.1:3001
+        accessTokenEnv: ONEBOT_ACCESS_TOKEN
+        targetSessionId: 'session-<先在界面建一条默认会话，把 id 抄过来>'
+        groupWhitelist: ['<你的群号>']
+        whitelist: ['<允许私聊及管理命令的 QQ 号>']
+        botName: '大肥鱼'
+        nicknames: ['大肥鱼', '鲸鱼娘']
+        wakeProbability: 0.08
+        atOnlyInGroup: false
+        recentChatLimit: 60
+        replyMode: marker           # marker = [QQ]…[/QQ]；tool = qq_bridge_send
+        visionModel: '<provider>/<能看图的模型>'
+        maxImagesPerWake: 3
+        # memoryPath: ''            # 留空 = <DSH_HOME>/.agent-presets/dafeiyu/memories.jsonl（同目录读写 memory_store.json）
+        # familyUids: []            # 可选：核心保护 QQ 号列表（此处控制 Bridge，跨模块保护见下文）
+        # ownerAliases: []          # 可选：主动戳一戳时指向 whitelist[0] 的别名列表
+        # statusCommand: '#bot'     # 零消耗验活指令，留空关闭
+        # drawEnabled: false        # 选装生图：需同时配 drawBaseUrl 与 drawApiKeyEnv
+        # voiceEnabled: false       # 选装语音：需同时配 voiceId 与 voiceApiKeyEnv
+```
+
+写完后先用 `dsh web --dump-config` 验真，确认输出里出现 `name: dsh-qq-bridge` 且 stderr **没有** `entry "qq-bridge" not found` 警告：
+
+```sh
+dsh web --dump-config | grep -A 4 'id: qq-bridge'
 ```
 
 配置项与行为说明见 `bridge/index.js` 的 `Config` 与 [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)。
@@ -112,6 +119,8 @@ mkdir -p "$PRESET"
 cp -rn presets/dafeiyu/. "$PRESET/"
 ```
 
+> 若主对话模型为 **128K 上下文窗口**（非 1M 窗口），请将 `$PRESET/agent.cordis.yml` 中 `dsh-qq-compaction` 的 `thresholdRatio` 从 `0.128` 调整为 `0.75~0.85`。
+
 **记忆归属与保护**
 
 - 群会话映射必须唯一，不能复用默认私聊会话。Memory 从执行上下文反查映射，可用 `groupsPath` 覆盖默认路径。群内事件与事实只按本群读取，未绑定会话使用独立私聊作用域，旧无归属事件不回填。关系、特征、别名为共享人物画像，禁止把群内事件写进这些字段。
@@ -119,7 +128,8 @@ cp -rn presets/dafeiyu/. "$PRESET/"
 - 给 DSH 和记忆 Worker 同时设置 `QQ_FAMILY_UIDS`，值为逗号分隔的核心成员标识。Bridge 的 `familyUids`、Memory 的 `protectedUids`、Worker 的 `--family-uids` 都与环境列表合并，显式配置只对所属模块生效。已有 `locked` 仍有效。
 
 Bridge 共 11 个工具。`debugTools` 控制 status、transport、simulate 三项，其余 8 个常驻。已注册的工具仍受功能开关和调用权限限制，`qq_bridge_napcat` 需要 `localAdmin(exec)`。`qq_bridge_transcribe` 仅转写语音（fmt=silk），`qq_bridge_listen` 不传 minutes 和 off 时查询状态。白名单管理员可在白名单群或私聊执行管理命令，群内昵称仅列本群成员并隐藏号码，完整黑名单和备注仅私聊展示。
-4. 重启 `dsh web`，在界面里选用该 preset 为每个群各建一条会话，然后写入 `~/.dsh/qq-bridge-groups.json`（运行时热读取，修改无需重启）：
+
+4. 重启 `dsh web`（首次启动会在终端打印带 `?token=...` 的本机地址），在界面里先配好对话模型 Provider 与 API Key，再选用 `dafeiyu` preset **分别创建 1 条默认私聊会话**（填回 `cordis.patch.yml` 的 `targetSessionId` 并重启）与**每群 1 条独立会话**，写入 `$DSH_HOME/qq-bridge-groups.json`（运行时热读取，修改无需重启）：
 
 ```json
 {
@@ -127,6 +137,8 @@ Bridge 共 11 个工具。`debugTools` 控制 status、transport、simulate 三�
   "<群号B>": "session-<uuid-B>"
 }
 ```
+
+> **Windows QQ + WSL2 混合部署提示**：若 QQ/NapCat 跑在 Windows 侧、DSH 跑在 WSL2 侧，需在 Windows `%USERPROFILE%\.wslconfig` 中开启 `networkingMode=mirrored`（并 `wsl --shutdown` 生效），否则 WSL2 侧的 `ws://127.0.0.1:3001` 无法直连 Windows 侧 OneBot 端口。
 
 5. （可选）启动本地语音转写服务：
 

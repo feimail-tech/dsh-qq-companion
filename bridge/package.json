@@ -1,6 +1,6 @@
 {
   "name": "dsh-qq-bridge",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "main": "index.js",
   "description": "Bridge DSH sessions to QQ (OneBot v11) with per-group session isolation, Memory V2.5 blackboard injection, anti-AI-loop guard, outbound leak sanitization, typo/poke realism, sticker registry, montage vision, and optional image/voice channels.",

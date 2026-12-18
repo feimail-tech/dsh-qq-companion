@@ -223,7 +223,7 @@ DSH 官方内置了 `@deepseek-ai/dsh-compaction-basic`，但其默认摘要指�
 ### 链路 7：长跑运维与部署拓扑参考
 
 1. **常见跨环境部署拓扑**：
-   - **Windows + WSL2 混合（推荐桌面党）**：QQ 客户端 + OneBot 实现（NapCat / LLOneBot / SnowLuma）跑在 Windows 侧暴露本机 WS/HTTP；DSH（`dsh web`）、ASR 与 `workers/` 跑在 WSL2（systemd 用户服务托管），通过 `127.0.0.1` 互通。
+   - **Windows + WSL2 混合（推荐桌面党）**：QQ 客户端 + OneBot 实现（NapCat / LLOneBot / SnowLuma）跑在 Windows 侧暴露本机 WS/HTTP；DSH（`dsh web`）、ASR 与 `workers/` 跑在 WSL2（systemd 用户服务托管），在 Windows `%USERPROFILE%\.wslconfig` 开启 `networkingMode=mirrored` 后即可通过 `127.0.0.1` 互通。
    - **纯 Linux / Docker 服务器**：OneBot 容器 + `dsh web` + `asr_service.py` 同机部署，全部只绑定 `127.0.0.1`。
 2. **必须防住的「会话快照漂移」坑**：
    - DSH 会话创建时会把 `provider`、`model`、system prompt 与**工具列表**快照进 `session.v3.jsonl.zstd`。改完 `settings.yaml`、换模型或增删插件工具后，**只重启 `dsh web` 对老会话无效**，必须新建会话并更新 `qq-bridge-groups.json`。
@@ -283,7 +283,7 @@ DSH 官方内置了 `@deepseek-ai/dsh-compaction-basic`，但其默认摘要指�
 
 ## 7. 生产实战踩坑备忘
 
-1. **Cordis 必须按包名建目录**：把 `bridge/`、`compaction/`、`memory/`、`escalate/` 拷进 `$PROFILE` 时，目录名必须是 `dsh-qq-bridge`、`dsh-qq-compaction`、`dsh-qq-memory`、`dsh-qq-escalate`，否则插件加载报错。
+1. **Cordis 必须按包名建目录，且手工安装用 `- insert:`**：把 `bridge/`、`compaction/`、`memory/`、`escalate/` 拷进 `$PROFILE` 时，目录名必须是 `dsh-qq-bridge`、`dsh-qq-compaction`、`dsh-qq-memory`、`dsh-qq-escalate`；全新手工拷贝安装时 `cordis.patch.yml` 必须通过 `- insert:` 插入 `qq-bridge` 节点，并用 `dsh web --dump-config` 核验无 `not found` 警告。
 2. **改动配置后别忘审旧会话**：换模型、改 `agent.cordis.yml` 或增删工具后，务必跑 `workers/session_audit.py`，把旧会话重建并更新 `qq-bridge-groups.json`。
 3. **群聊多图防 413 爆请求体**：如果群友爱刷大图或玩生图，务必保持 `maxImagesPerWake` 在 `2~3`，不要设太大。
 4. **不要把 `memories.jsonl` 整份塞进跨群 Prompt**：多群运营优先用 Memory V2.5（`memory_store.json` + 桥接按群动态注入），避免跨群串记忆。

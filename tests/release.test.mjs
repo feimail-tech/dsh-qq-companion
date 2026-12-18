@@ -120,8 +120,11 @@ test('shared schemas, disabled defaults, README and plugin exports', async () =>
   for (const key of ['voiceId', 'drawBaseUrl', 'memoryPath', 'selfId']) assert.equal(cfg[key], '')
   assert.deepEqual(cfg.nicknames, [])
   assert.equal(cfg.typoCooldownSeconds, 90)
-  const sample = read(join(root, 'README.md')).split('```yaml')[1].split('```')[0]
-  const keys = [...sample.matchAll(/^    (?:# )?(\w+):/gm)].map(m => m[1])
+  const readme = read(join(root, 'README.md'))
+  const sample = readme.split('```yaml')[1].split('```')[0]
+  assert.match(sample, /^\s*- insert:\s*$/m)
+  assert.match(readme, /dsh web --dump-config/)
+  const keys = [...sample.matchAll(/^        (?:# )?(\w+):/gm)].map(m => m[1])
   assert.ok(keys.length >= 13)
   for (const key of [...keys, 'drawBaseUrl', 'drawApiKeyEnv']) {
     assert.ok(key in bridge.Config.dict && key in bridge.BridgeSettings.dict, key)
